@@ -1,0 +1,22 @@
+{
+  "name": "deepseek-models-discount-time-dsh",
+  "version": "1.0.0",
+  "description": "DeepSeek peak price window for DeepSeek Harness: status line in every reply plus a deepseek-peak skill.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Closegamer/deepseek-models-discount-time-dsh.git"
+  },
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.mjs", "peak.mjs", "SKILL.md", "cordis.patch.yml"],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,4 @@
+# The deepseek-peak bundle patch: one plugin row over the base profile.
+- insert:
+    - id: deepseek-peak
+      name: 'deepseek-models-discount-time-dsh'
