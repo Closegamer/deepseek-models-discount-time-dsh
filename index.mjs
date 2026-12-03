@@ -1,8 +1,6 @@
 // writtenBy('Closegamer', 2026)
-// DeepSeek peak bundle for DeepSeek Harness (dsh).
-// Adds the current Beijing price window to model context and registers the
-// deepseek-peak skill, so one bundle entry installs both.
-import fs from "node:fs"
+// DeepSeek peak plugin for DeepSeek Harness (dsh).
+// Adds the current Beijing price window to every session's model context.
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { status } from "./peak.mjs"
@@ -36,21 +34,19 @@ export function windowText(now) {
     : `🟢 Discount ON (off-peak pricing, half token price). Next edge ${edge}.`
 }
 
-function readSkill() {
-  const file = path.join(dir, "SKILL.md")
-  const raw = fs.readFileSync(file, "utf8")
-  const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "")
-  return body.replaceAll("<skill folder>", dir)
+function instructions() {
+  const script = path.join(dir, "peak.mjs")
+  return `DeepSeek token prices depend on the Beijing time window. Peak is Monday to Friday 09:00-12:00 and 14:00-18:00 Beijing time (UTC+8), excluding Chinese public holidays; then tokens cost full price. Every other time is off-peak at half price. The runtime context deepseek-peak carries the current status and the next edge and is refreshed when the window changes. For every user prompt, including follow-ups, start your answer with that status line (🟢 Discount ON or 🔴 Discount OFF) and the next edge in one short line, then answer. During peak, warn before a long or expensive task. For the exact current window, run: node "${script}" (exit code 2 means peak, 0 means off-peak).`
 }
 
 export const name = "deepseek-peak"
-export const inject = ["skills", "systemPrompt"]
+export const inject = ["systemPrompt"]
 
 export function apply(ctx) {
   ctx.systemPrompt.section({
     name: "deepseek-peak-instructions",
     order: 950,
-    text: "DeepSeek token prices depend on the Beijing time window: off-peak is half price, peak is full price. The runtime context deepseek-peak carries the current status and the next edge and is refreshed when the window changes. For every user prompt, including follow-ups, start your answer with that status line (🟢 Discount ON or 🔴 Discount OFF) and the next edge in one short line, then answer. During peak, warn before a long or expensive task.",
+    text: instructions(),
   })
 
   ctx.systemPrompt.context({
@@ -58,14 +54,5 @@ export function apply(ctx) {
     order: 950,
     required: true,
     text: () => windowText(new Date()),
-  })
-
-  ctx.skills.register({
-    name: "deepseek-peak",
-    description:
-      "Check the Beijing peak price window for DeepSeek tokens. Peak means full price, off-peak is half price. Use when the user asks about token cost, pricing, peak or off-peak hours, the cheapest time to run, or before starting a long or expensive task.",
-    source: "bundled",
-    resourceBase: { kind: "directory", path: dir },
-    content: readSkill(),
   })
 }

@@ -12,23 +12,19 @@ test("windowText marks off-peak and peak windows", () => {
   assert.match(peak, /Next edge 12:00 Thu Beijing/)
 })
 
-test("apply registers the status context and the skill", () => {
+test("apply registers the plugin prompt and context", () => {
   const sections = []
   const contexts = []
-  const skills = []
   apply({
     systemPrompt: {
       section: (value) => sections.push(value),
       context: (value) => contexts.push(value),
     },
-    skills: {
-      register: (value) => skills.push(value),
-    },
   })
 
   assert.equal(sections[0].name, "deepseek-peak-instructions")
+  assert.match(sections[0].text, /start your answer/)
+  assert.match(sections[0].text, /peak\.mjs/)
+  assert.equal(contexts[0].name, "deepseek-peak")
   assert.match(contexts[0].text(), /Discount (ON|OFF)/)
-  assert.equal(skills[0].name, "deepseek-peak")
-  assert.match(skills[0].content, /peak\.mjs/)
-  assert.doesNotMatch(skills[0].content, /^---/)
 })
