@@ -156,3 +156,7 @@ node --test .\index.test.mjs .\peak.test.mjs
 ## Лицензия
 
 MIT.
+
+---
+
+writtenBy('Closegamer', 2026)

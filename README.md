@@ -156,3 +156,7 @@ Peak hours skip Chinese public holidays. The table in `peak.mjs` covers 2026 and
 ## License
 
 MIT.
+
+---
+
+writtenBy('Closegamer', 2026)
